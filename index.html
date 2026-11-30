@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>PULSE-S3 // Firmware & IR Lab</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -14,11 +14,12 @@
       --border-subtle: #26282c;
       --accent-orange: #ff5500;
     }
-    body {
+    html, body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg-base);
       color: #e4e4e7;
       overflow-x: hidden;
+      overscroll-behavior-y: none;
     }
     .font-mono-tech {
       font-family: 'JetBrains Mono', Consolas, monospace;
@@ -30,19 +31,32 @@
       image-rendering: crisp-edges;
     }
     .tactile-btn {
-      transition: transform 0.05s ease, background-color 0.08s ease, border-color 0.08s ease;
+      transition: transform 0.04s ease, background-color 0.07s ease, border-color 0.07s ease;
       user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
+      cursor: pointer;
     }
     .tactile-btn:active, .tactile-btn.is-pressed {
-      transform: translateY(1.5px);
+      transform: translateY(1.5px) scale(0.985);
     }
     .tour-highlight {
       position: relative;
       z-index: 45;
       outline: 2px solid #ff5500;
-      outline-offset: 4px;
+      outline-offset: 3px;
       border-radius: 12px;
+    }
+    /* Mobile Handheld Viewport Optimization (< 768px) */
+    @media (max-width: 767px) {
+      .mobile-handheld-stage {
+        min-height: calc(100dvh - 54px);
+      }
+      .mobile-dpad-grid {
+        width: 11.5rem;
+        height: 11.5rem;
+      }
     }
     ::-webkit-scrollbar {
       width: 6px;
@@ -66,51 +80,52 @@
   <!-- TOP INDUSTRIAL HEADER BAR                                             -->
   <!-- ===================================================================== -->
   <header class="border-b border-[#26282c] bg-[#141619] sticky top-0 z-30">
-    <div class="max-w-[1400px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-[1400px] mx-auto px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2">
       
       <!-- Brand Identity -->
-      <div class="flex items-center gap-3">
-        <div class="w-8 h-8 rounded-md bg-[#ff5500] flex items-center justify-center text-white font-mono-tech font-bold text-sm tracking-tighter">
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-md bg-[#ff5500] flex items-center justify-center text-white font-mono-tech font-bold text-xs sm:text-sm tracking-tighter">
           S3
         </div>
         <div>
-          <div class="flex items-center gap-2">
-            <span id="headerDeviceTitle" class="font-mono-tech font-bold text-sm sm:text-base tracking-tight text-zinc-100">PULSE-S3</span>
-            <span class="font-mono-tech text-[11px] px-1.5 py-0.5 rounded bg-[#1f2226] text-zinc-400 border border-[#26282c]">REV 2.4</span>
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <span id="headerDeviceTitle" class="font-mono-tech font-bold text-xs sm:text-base tracking-tight text-zinc-100">PULSE-S3</span>
+            <span class="font-mono-tech text-[10px] sm:text-[11px] px-1.5 py-0.5 rounded bg-[#1f2226] text-zinc-400 border border-[#26282c]">REV 2.5</span>
           </div>
-          <p class="text-[11px] text-zinc-500 hidden sm:block">Симулятор ИК/433MHz пульта + живой прошивальщик C++ кода</p>
+          <p class="text-[11px] text-zinc-500 hidden lg:block">Симулятор ИК/433MHz пульта + живой прошивальщик C++ кода</p>
         </div>
       </div>
 
       <!-- Right Controls: OLED Theme, Sound, Guided Tour, and Primary Tabs -->
-      <div class="flex flex-wrap items-center gap-2">
-        <!-- OLED Theme Toggle -->
-        <div class="hidden md:flex items-center bg-[#111214] p-0.5 rounded-md border border-[#26282c]">
-          <button onclick="setOledTheme('white')" id="oledThemeWhite" class="px-2 py-1 rounded text-[10px] font-mono-tech bg-[#25282e] text-white">1-BIT WHITE</button>
-          <button onclick="setOledTheme('amber')" id="oledThemeAmber" class="px-2 py-1 rounded text-[10px] font-mono-tech text-zinc-400 hover:text-zinc-200">AMBER</button>
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <!-- OLED Theme Toggle (Visible on both Mobile & Desktop) -->
+        <div class="flex items-center bg-[#111214] p-0.5 rounded-md border border-[#26282c]">
+          <button type="button" onclick="setOledTheme('white')" id="oledThemeWhite" class="tactile-btn px-1.5 sm:px-2 py-1 rounded text-[10px] font-mono-tech bg-[#25282e] text-white">1-BIT</button>
+          <button type="button" onclick="setOledTheme('amber')" id="oledThemeAmber" class="tactile-btn px-1.5 sm:px-2 py-1 rounded text-[10px] font-mono-tech text-zinc-400 hover:text-zinc-200">AMBER</button>
         </div>
 
         <!-- Audio Feedback Toggle -->
-        <button id="soundToggleBtn" onclick="toggleAudio()" class="px-2.5 py-1.5 rounded-md bg-[#1f2226] hover:bg-[#272b30] border border-[#26282c] text-xs font-mono-tech text-zinc-300 flex items-center gap-1.5 transition-colors">
+        <button type="button" id="soundToggleBtn" onclick="toggleAudio()" class="tactile-btn px-2 py-1.5 rounded-md bg-[#1f2226] hover:bg-[#272b30] border border-[#26282c] text-[11px] sm:text-xs font-mono-tech text-zinc-300 flex items-center gap-1.5">
           <span id="soundDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-          <span id="soundLabel">ЗВУК: ВКЛ</span>
+          <span id="soundLabel" class="hidden sm:inline">ЗВУК: ВКЛ</span>
+          <span class="sm:hidden">SND</span>
         </button>
 
         <!-- Interactive Walkthrough Trigger -->
-        <button onclick="startGuidedTour()" class="px-3 py-1.5 rounded-md bg-[#1f2226] hover:bg-[#272b30] border border-[#ff5500]/60 text-xs font-medium text-[#ff5500] transition-colors">
-          Гайд (Обучение)
+        <button type="button" onclick="startGuidedTour()" class="tactile-btn px-2.5 sm:px-3 py-1.5 rounded-md bg-[#1f2226] hover:bg-[#272b30] border border-[#ff5500]/60 text-[11px] sm:text-xs font-medium text-[#ff5500]">
+          Гайд
         </button>
 
         <!-- Main View Switcher -->
         <nav class="flex items-center bg-[#111214] p-0.5 rounded-md border border-[#26282c]">
-          <button id="navTabSim" onclick="switchTab('sim')" class="px-3 py-1.5 rounded text-xs font-medium bg-[#25282e] text-white border border-[#363a42]">
-            1. Симулятор
+          <button type="button" id="navTabSim" onclick="switchTab('sim')" class="tactile-btn px-2.5 sm:px-3 py-1.5 rounded text-[11px] sm:text-xs font-medium bg-[#25282e] text-white border border-[#363a42]">
+            1. Пульт
           </button>
-          <button id="navTabWiring" onclick="switchTab('wiring')" class="px-3 py-1.5 rounded text-xs font-medium text-zinc-400 hover:text-zinc-200 border border-transparent">
-            2. Макетка (Без пайки)
+          <button type="button" id="navTabWiring" onclick="switchTab('wiring')" class="tactile-btn px-2.5 sm:px-3 py-1.5 rounded text-[11px] sm:text-xs font-medium text-zinc-400 hover:text-zinc-200 border border-transparent">
+            2. Схема
           </button>
-          <button id="navTabCode" onclick="switchTab('code')" class="px-3 py-1.5 rounded text-xs font-medium text-zinc-400 hover:text-zinc-200 border border-transparent flex items-center gap-1.5">
-            <span>3. Прошивка (.ino)</span>
+          <button type="button" id="navTabCode" onclick="switchTab('code')" class="tactile-btn px-2.5 sm:px-3 py-1.5 rounded text-[11px] sm:text-xs font-medium text-zinc-400 hover:text-zinc-200 border border-transparent flex items-center gap-1">
+            <span>3. Код (.ino)</span>
             <span id="savedCountBadge" class="font-mono-tech text-[10px] px-1.5 py-0.2 rounded bg-[#ff5500]/20 text-[#ff5500]">5</span>
           </button>
         </nav>
@@ -119,39 +134,57 @@
   </header>
 
   <!-- FLOATING GUIDED WALKTHROUGH CARD -->
-  <div id="tourCard" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-lg bg-[#181a1e] border-2 border-[#ff5500] rounded-xl p-4 shadow-2xl">
+  <div id="tourCard" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-lg bg-[#181a1e] border-2 border-[#ff5500] rounded-xl p-3.5 sm:p-4 shadow-2xl">
     <div class="flex items-center justify-between mb-1.5">
       <span id="tourStepCounter" class="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-[#ff5500]">ШАГ 1 ИЗ 4</span>
-      <button onclick="endGuidedTour()" class="text-xs text-zinc-400 hover:text-white font-mono-tech">[ЗАКРЫТЬ ×]</button>
+      <button type="button" onclick="endGuidedTour()" class="tactile-btn text-xs text-zinc-400 hover:text-white font-mono-tech">[ЗАКРЫТЬ ×]</button>
     </div>
     <h4 id="tourStepTitle" class="text-sm font-bold text-white mb-1">Открой главное меню пульта</h4>
     <p id="tourStepDesc" class="text-xs text-zinc-300 leading-relaxed mb-3">
       Нажми оранжевую кнопку <b>OK</b> в центре крестовины (или клавишу <b>Enter</b>), чтобы перейти с главного экрана в список функций.
     </p>
     <div class="flex items-center justify-between pt-2 border-t border-[#26282c]">
-      <button id="tourPrevBtn" onclick="prevTourStep()" class="px-3 py-1.5 rounded bg-[#23262b] hover:bg-[#2c3036] text-xs text-zinc-300 disabled:opacity-40">
+      <button type="button" id="tourPrevBtn" onclick="prevTourStep()" class="tactile-btn px-3 py-1.5 rounded bg-[#23262b] hover:bg-[#2c3036] text-xs text-zinc-300 disabled:opacity-40">
         ← Назад
       </button>
       <div class="flex gap-1.5" id="tourDots"></div>
-      <button id="tourNextBtn" onclick="nextTourStep()" class="px-3 py-1.5 rounded bg-[#ff5500] hover:bg-[#e04b00] text-xs font-semibold text-white">
+      <button type="button" id="tourNextBtn" onclick="nextTourStep()" class="tactile-btn px-3 py-1.5 rounded bg-[#ff5500] hover:bg-[#e04b00] text-xs font-semibold text-white">
         Далее →
       </button>
     </div>
   </div>
 
   <!-- TOAST NOTIFICATION AREA -->
-  <div id="toastArea" class="fixed top-16 right-4 z-40 flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toastArea" class="fixed top-14 sm:top-16 right-3 sm:right-4 z-40 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- ===================================================================== -->
   <!-- TAB 1: SIMULATOR & HARDWARE TEST BENCH                                -->
   <!-- ===================================================================== -->
-  <main id="tabSimView" class="flex-1 max-w-[1400px] w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+  <main id="tabSimView" class="mobile-handheld-stage flex-1 max-w-[1400px] w-full mx-auto p-2.5 sm:p-4 grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-5 items-start">
     
-    <!-- LEFT COLUMN: PHYSICAL PROTOTYPE ENCLOSURE (5 COLS) -->
-    <section class="lg:col-span-5 bg-[#17191c] border border-[#26282c] rounded-xl p-4 sm:p-5 flex flex-col items-center">
+    <!-- MOBILE-ONLY COMPACT ROOM TELEMETRY STRIP (< 768px) -->
+    <div id="mobileRoomStrip" class="md:hidden w-full bg-[#17191c] border border-[#26282c] rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5">
+        <span id="mobTvDot" class="w-2 h-2 rounded-full bg-zinc-600"></span>
+        <span class="font-mono-tech text-[11px] text-zinc-300">TV:<b id="mobTvVal" class="text-zinc-500 ml-0.5">OFF</b></span>
+      </div>
+      <div class="h-3 w-[1px] bg-[#26282c]"></div>
+      <div class="flex items-center gap-1.5">
+        <span id="mobAcDot" class="w-2 h-2 rounded-full bg-zinc-600"></span>
+        <span class="font-mono-tech text-[11px] text-zinc-300">AC:<b id="mobAcVal" class="text-zinc-500 ml-0.5">OFF</b></span>
+      </div>
+      <div class="h-3 w-[1px] bg-[#26282c]"></div>
+      <div class="flex items-center gap-1.5">
+        <span id="mobRfDot" class="w-2 h-2 rounded-full bg-zinc-600"></span>
+        <span class="font-mono-tech text-[11px] text-zinc-300">433:<b id="mobRfVal" class="text-zinc-500 ml-0.5">OFF</b></span>
+      </div>
+    </div>
+
+    <!-- LEFT COLUMN: PHYSICAL PROTOTYPE ENCLOSURE (5 COLS ON DESKTOP, FULL HANDHELD ON MOBILE) -->
+    <section class="md:col-span-5 bg-[#17191c] border border-[#26282c] rounded-xl p-3 sm:p-5 flex flex-col items-center justify-between">
       
-      <!-- Top Spec Strip -->
-      <div class="w-full flex items-center justify-between mb-4 pb-2.5 border-b border-[#26282c]">
+      <!-- Top Spec Strip (Hidden on small mobile to save vertical space, shown >= sm) -->
+      <div class="hidden sm:flex w-full items-center justify-between mb-4 pb-2.5 border-b border-[#26282c]">
         <div class="flex items-center gap-2">
           <span class="w-2 h-2 rounded-full bg-[#ff5500]"></span>
           <span class="font-mono-tech text-xs font-semibold text-zinc-300">ПРОТОТИП ESP32-S3</span>
@@ -162,10 +195,10 @@
       </div>
 
       <!-- INDUSTRIAL HANDHELD DEVICE CHASSIS -->
-      <div id="deviceChassis" class="w-full max-w-[330px] bg-[#1e2024] rounded-2xl p-4 border border-[#343840]">
+      <div id="deviceChassis" class="w-full max-w-[360px] md:max-w-[330px] bg-[#1e2024] rounded-2xl p-3.5 sm:p-4 border border-[#343840]">
         
         <!-- Top Edge Hardware Ports -->
-        <div class="flex items-center justify-between px-3 pb-3 mb-3 border-b border-[#26282c]">
+        <div class="flex items-center justify-between px-2 sm:px-3 pb-2.5 sm:pb-3 mb-2.5 sm:mb-3 border-b border-[#26282c]">
           <div class="flex items-center gap-2">
             <div id="ledIrTx" class="w-3.5 h-3.5 rounded-full bg-[#2a1715] border border-[#4a2520] transition-colors" title="ИК-передатчик 940nm (GPIO 4)"></div>
             <span class="font-mono-tech text-[10px] text-zinc-400">IR TX</span>
@@ -180,8 +213,8 @@
         </div>
 
         <!-- Screen Bezel & OLED 128x64 Canvas -->
-        <div class="bg-[#0d0e10] p-2.5 rounded-lg border border-[#26282c]">
-          <div class="flex items-center justify-between mb-1.5 px-0.5">
+        <div class="bg-[#0d0e10] p-2 sm:p-2.5 rounded-lg border border-[#26282c]">
+          <div class="flex items-center justify-between mb-1 px-0.5">
             <span class="font-mono-tech text-[10px] text-zinc-500">SSD1306 // 128×64</span>
             <span class="font-mono-tech text-[10px] text-zinc-500">I2C 0x3C</span>
           </div>
@@ -190,40 +223,40 @@
           </div>
         </div>
 
-        <!-- Physical Tactile Controls -->
-        <div id="deviceControlsZone" class="mt-5 mb-1 flex items-center justify-between px-1">
+        <!-- Physical Tactile Controls (Zero-latency pointerdown + large mobile hit targets) -->
+        <div id="deviceControlsZone" class="mt-4 sm:mt-5 mb-1 flex items-center justify-between px-1 gap-3">
           
           <!-- Left Utility Buttons: BACK & RST -->
-          <div class="flex flex-col gap-2.5">
-            <button id="btnBack" onclick="pressDeviceBtn('BACK')" class="tactile-btn w-14 h-11 rounded-lg bg-[#272a30] hover:bg-[#2f333a] border border-[#3b3f47] flex flex-col items-center justify-center text-zinc-200">
+          <div class="flex flex-col gap-3">
+            <button type="button" id="btnBack" data-hw-key="BACK" class="tactile-btn w-16 h-14 sm:w-14 sm:h-11 rounded-xl sm:rounded-lg bg-[#272a30] hover:bg-[#2f333a] border border-[#3b3f47] flex flex-col items-center justify-center text-zinc-200">
               <span class="font-mono-tech text-xs font-bold">BACK</span>
               <span class="font-mono-tech text-[9px] text-zinc-500">ESC</span>
             </button>
-            <button onclick="rebootFirmware()" class="tactile-btn w-14 h-8 rounded-lg bg-[#181a1d] hover:bg-[#22252a] border border-[#2c3037] font-mono-tech text-[10px] text-zinc-400">
+            <button type="button" id="btnRst" onclick="rebootFirmware()" class="tactile-btn w-16 h-10 sm:w-14 sm:h-8 rounded-xl sm:rounded-lg bg-[#181a1d] hover:bg-[#22252a] border border-[#2c3037] font-mono-tech text-[11px] sm:text-[10px] text-zinc-400">
               RST
             </button>
           </div>
 
           <!-- Right 5-Way Industrial D-Pad -->
-          <div class="grid grid-cols-3 gap-1.5 w-36 h-36 p-1.5 rounded-xl bg-[#16181b] border border-[#26282c]">
+          <div class="mobile-dpad-grid grid grid-cols-3 gap-2 sm:gap-1.5 w-44 h-44 sm:w-36 sm:h-36 p-2 sm:p-1.5 rounded-2xl sm:rounded-xl bg-[#16181b] border border-[#26282c]">
             <div></div>
-            <button id="btnUp" onclick="pressDeviceBtn('UP')" class="tactile-btn rounded-lg bg-[#272a30] hover:bg-[#31353d] border border-[#3b3f47] flex items-center justify-center text-zinc-200 font-mono-tech text-sm">
+            <button type="button" id="btnUp" data-hw-key="UP" class="tactile-btn rounded-xl sm:rounded-lg bg-[#272a30] hover:bg-[#31353d] border border-[#3b3f47] flex items-center justify-center text-zinc-200 font-mono-tech text-base sm:text-sm">
               ▲
             </button>
             <div></div>
 
-            <button id="btnLeft" onclick="pressDeviceBtn('LEFT')" class="tactile-btn rounded-lg bg-[#272a30] hover:bg-[#31353d] border border-[#3b3f47] flex items-center justify-center text-zinc-200 font-mono-tech text-sm">
+            <button type="button" id="btnLeft" data-hw-key="LEFT" class="tactile-btn rounded-xl sm:rounded-lg bg-[#272a30] hover:bg-[#31353d] border border-[#3b3f47] flex items-center justify-center text-zinc-200 font-mono-tech text-base sm:text-sm">
               ◀
             </button>
-            <button id="btnOk" onclick="pressDeviceBtn('OK')" class="tactile-btn rounded-lg bg-[#ff5500] hover:bg-[#ff661a] border border-[#ff8547] flex items-center justify-center text-white font-mono-tech text-xs font-bold">
+            <button type="button" id="btnOk" data-hw-key="OK" class="tactile-btn rounded-xl sm:rounded-lg bg-[#ff5500] hover:bg-[#ff661a] border border-[#ff8547] flex items-center justify-center text-white font-mono-tech text-sm sm:text-xs font-bold">
               OK
             </button>
-            <button id="btnRight" onclick="pressDeviceBtn('RIGHT')" class="tactile-btn rounded-lg bg-[#272a30] hover:bg-[#31353d] border border-[#3b3f47] flex items-center justify-center text-zinc-200 font-mono-tech text-sm">
+            <button type="button" id="btnRight" data-hw-key="RIGHT" class="tactile-btn rounded-xl sm:rounded-lg bg-[#272a30] hover:bg-[#31353d] border border-[#3b3f47] flex items-center justify-center text-zinc-200 font-mono-tech text-base sm:text-sm">
               ▶
             </button>
 
             <div></div>
-            <button id="btnDown" onclick="pressDeviceBtn('DOWN')" class="tactile-btn rounded-lg bg-[#272a30] hover:bg-[#31353d] border border-[#3b3f47] flex items-center justify-center text-zinc-200 font-mono-tech text-sm">
+            <button type="button" id="btnDown" data-hw-key="DOWN" class="tactile-btn rounded-xl sm:rounded-lg bg-[#272a30] hover:bg-[#31353d] border border-[#3b3f47] flex items-center justify-center text-zinc-200 font-mono-tech text-base sm:text-sm">
               ▼
             </button>
             <div></div>
@@ -231,29 +264,36 @@
         </div>
 
         <!-- Bottom Chassis Engraving -->
-        <div class="mt-4 pt-2 border-t border-[#26282c] flex items-center justify-between font-mono-tech text-[10px] text-zinc-500">
+        <div class="mt-3.5 sm:mt-4 pt-2 border-t border-[#26282c] flex items-center justify-between font-mono-tech text-[10px] text-zinc-500">
           <span>ESP32-S3 // 240MHz</span>
-          <span>КЛАВИШИ: ↑↓←→ ENTER ESC</span>
+          <span class="hidden sm:inline">КЛАВИШИ: ↑↓←→ ENTER ESC</span>
+          <span class="sm:hidden">HANDHELD MODE</span>
         </div>
       </div>
 
       <!-- CAPTURED SIGNAL SAVE BAR -->
-      <div id="rxSaveDrawer" class="hidden w-full max-w-[330px] mt-3.5 p-3 rounded-xl bg-[#19211d] border border-emerald-600/60">
+      <div id="rxSaveDrawer" class="hidden w-full max-w-[360px] md:max-w-[330px] mt-3 p-3 rounded-xl bg-[#19211d] border border-emerald-600/60">
         <div class="flex items-center justify-between mb-2">
           <span class="text-xs font-semibold text-emerald-400">Сигнал перехвачен на GPIO 5</span>
           <span id="rxCapturedTag" class="font-mono-tech text-[11px] px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700/50">NEC 0x02</span>
         </div>
         <div class="flex gap-2">
           <input id="rxNameInput" type="text" maxlength="15" placeholder="Название кнопки" class="flex-1 bg-[#111214] border border-[#26282c] rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500" />
-          <button onclick="saveCapturedButton()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition-colors">
+          <button type="button" onclick="saveCapturedButton()" class="tactile-btn px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs">
             Сохранить
           </button>
         </div>
       </div>
+
+      <!-- MOBILE DRAWER TOGGLE FOR ROOM / SOURCE REMOTE / SERIAL LOG (< 768px) -->
+      <button type="button" id="mobileToolsToggleBtn" onclick="toggleMobileBenchDrawer()" class="md:hidden tactile-btn w-full max-w-[360px] mt-3 py-2.5 px-3 rounded-xl bg-[#1f2226] border border-[#32363e] flex items-center justify-between text-xs font-mono-tech text-zinc-300">
+        <span>ПОЛИГОН, ЗАХВАТ RX И ЛОГ</span>
+        <span id="mobileToolsArrow" class="text-[#ff5500] font-bold">РАЗВЕРНУТЬ ▼</span>
+      </button>
     </section>
 
-    <!-- RIGHT COLUMN: VIRTUAL ROOM, FACTORY REMOTE & SERIAL MONITOR (7 COLS) -->
-    <section class="lg:col-span-7 flex flex-col gap-5">
+    <!-- RIGHT COLUMN: VIRTUAL ROOM, FACTORY REMOTE & SERIAL MONITOR (COLLAPSIBLE ON MOBILE, ALWAYS VISIBLE >= 768px) -->
+    <section id="benchRightPanels" class="hidden md:flex md:col-span-7 flex-col gap-4 sm:gap-5">
       
       <!-- 1. VIRTUAL ROOM -->
       <div id="virtualRoomCard" class="bg-[#17191c] border border-[#26282c] rounded-xl p-4 sm:p-5">
@@ -330,27 +370,27 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h3 class="text-sm font-semibold text-zinc-100">Родной пульт техники (Источник для захвата RX)</h3>
-            <p class="text-xs text-zinc-400">Включи на пульте слева <span class="text-zinc-200 font-medium">«2. Захват сигнала»</span> и нажми любую кнопку ниже</p>
+            <p class="text-xs text-zinc-400">Включи на пульте <span class="text-zinc-200 font-medium">«2. Захват сигнала»</span> и нажми любую кнопку ниже</p>
           </div>
-          <button onclick="switchDeviceToCaptureMode()" class="px-3 py-1.5 rounded-lg bg-[#1f2226] hover:bg-[#282c32] border border-[#363a42] text-xs font-medium text-zinc-200 transition-colors">
+          <button type="button" onclick="switchDeviceToCaptureMode()" class="tactile-btn px-3 py-1.5 rounded-lg bg-[#1f2226] hover:bg-[#282c32] border border-[#363a42] text-xs font-medium text-zinc-200">
             Включить захват на пульте →
           </button>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <button onclick="sendFromFactoryRemote('ТВ Power', 0x00, '0x07', '0x02')" class="tactile-btn p-2.5 rounded-lg bg-[#1f2226] hover:bg-[#262a30] border border-[#2f333a] text-left">
+          <button type="button" onclick="sendFromFactoryRemote('ТВ Power', 0x00, '0x07', '0x02')" class="tactile-btn p-2.5 rounded-lg bg-[#1f2226] hover:bg-[#262a30] border border-[#2f333a] text-left">
             <div class="font-mono-tech text-[10px] text-[#ff5500]">NEC 0x02</div>
             <div class="text-xs font-medium text-zinc-200 mt-0.5">ТВ Power</div>
           </button>
-          <button onclick="sendFromFactoryRemote('ТВ Громкость+', 0x00, '0x07', '0x07')" class="tactile-btn p-2.5 rounded-lg bg-[#1f2226] hover:bg-[#262a30] border border-[#2f333a] text-left">
+          <button type="button" onclick="sendFromFactoryRemote('ТВ Громкость+', 0x00, '0x07', '0x07')" class="tactile-btn p-2.5 rounded-lg bg-[#1f2226] hover:bg-[#262a30] border border-[#2f333a] text-left">
             <div class="font-mono-tech text-[10px] text-zinc-400">NEC 0x07</div>
             <div class="text-xs font-medium text-zinc-200 mt-0.5">ТВ Громкость+</div>
           </button>
-          <button onclick="sendFromFactoryRemote('Кондер', 0x00, '0x01', '0x88')" class="tactile-btn p-2.5 rounded-lg bg-[#1f2226] hover:bg-[#262a30] border border-[#2f333a] text-left">
+          <button type="button" onclick="sendFromFactoryRemote('Кондер', 0x00, '0x01', '0x88')" class="tactile-btn p-2.5 rounded-lg bg-[#1f2226] hover:bg-[#262a30] border border-[#2f333a] text-left">
             <div class="font-mono-tech text-[10px] text-zinc-400">NEC 0x88</div>
             <div class="text-xs font-medium text-zinc-200 mt-0.5">Кондер</div>
           </button>
-          <button onclick="sendFromFactoryRemote('Лампа 433МГц', 0x01, '0x00', '0x55')" class="tactile-btn p-2.5 rounded-lg bg-[#1f2226] hover:bg-[#262a30] border border-[#2f333a] text-left">
+          <button type="button" onclick="sendFromFactoryRemote('Лампа 433МГц', 0x01, '0x00', '0x55')" class="tactile-btn p-2.5 rounded-lg bg-[#1f2226] hover:bg-[#262a30] border border-[#2f333a] text-left">
             <div class="font-mono-tech text-[10px] text-amber-400">433MHz 0x55</div>
             <div class="text-xs font-medium text-zinc-200 mt-0.5">Лампа 433МГц</div>
           </button>
@@ -361,7 +401,7 @@
       <div class="bg-[#17191c] border border-[#26282c] rounded-xl p-4 flex flex-col gap-3">
         <div class="flex items-center justify-between">
           <span class="font-mono-tech text-xs font-semibold text-zinc-300">NEC PULSE OSCILLOSCOPE & SERIAL MONITOR (115200)</span>
-          <button onclick="clearSerialMonitor()" class="font-mono-tech text-[11px] text-zinc-500 hover:text-zinc-300">Очистить</button>
+          <button type="button" onclick="clearSerialMonitor()" class="tactile-btn font-mono-tech text-[11px] text-zinc-500 hover:text-zinc-300">Очистить</button>
         </div>
 
         <!-- Timing Diagram Canvas -->
@@ -388,7 +428,7 @@
         <div id="uartLogBox" class="h-32 overflow-y-auto bg-[#111214] border border-[#25282e] rounded-lg p-2.5 font-mono-tech text-[11px] space-y-1 text-zinc-400">
           <div>[00:00:01] ESP32-S3R8 boot complete. Free heap: 312 KB.</div>
           <div>[00:00:01] OLED SSD1306 initialized on SDA=8, SCL=9.</div>
-          <div class="text-zinc-200">[00:00:02] Система готова. Нажми [OK] на пульте или проверь вкладку «3. Прошивка (.ino)».</div>
+          <div class="text-zinc-200">[00:00:02] Система готова. Нажми [OK] на пульте или проверь вкладку «3. Код (.ino)».</div>
         </div>
       </div>
 
@@ -398,12 +438,12 @@
   <!-- ===================================================================== -->
   <!-- TAB 2: SOLDERLESS BREADBOARD WIRING GUIDE                             -->
   <!-- ===================================================================== -->
-  <main id="tabWiringView" class="hidden flex-1 max-w-[1400px] w-full mx-auto p-4 space-y-5">
+  <main id="tabWiringView" class="hidden flex-1 max-w-[1400px] w-full mx-auto p-3 sm:p-4 space-y-4 sm:space-y-5">
     
-    <div class="bg-[#17191c] border border-[#26282c] rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
+    <div class="bg-[#17191c] border border-[#26282c] rounded-xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
       <div>
         <span class="font-mono-tech text-xs text-[#ff5500] uppercase">Аппаратная схема // Без пайки</span>
-        <h2 class="text-lg sm:text-xl font-bold text-white mt-0.5">Сборка прототипа на беспаечной макетной плате (Breadboard)</h2>
+        <h2 class="text-base sm:text-xl font-bold text-white mt-0.5">Сборка прототипа на беспаечной макетной плате (Breadboard)</h2>
         <p class="text-xs sm:text-sm text-zinc-400 mt-1">
           Все модули соединяются проводами DuPont и втыкаются в макетку. Покупай плату ESP32-S3 <b>с уже припаянными гребенками</b>.
         </p>
@@ -414,10 +454,10 @@
       </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
       
       <!-- SVG Breadboard Diagram -->
-      <div class="lg:col-span-8 bg-[#17191c] border border-[#26282c] rounded-xl p-4 overflow-x-auto">
+      <div class="lg:col-span-8 bg-[#17191c] border border-[#26282c] rounded-xl p-3 sm:p-4 overflow-x-auto">
         <div class="flex items-center justify-between mb-3">
           <span class="text-xs font-medium text-zinc-300">Кликни на любой модуль для просмотра распиновки GPIO:</span>
           <div class="flex gap-2 font-mono-tech text-[10px]">
@@ -494,7 +534,7 @@
       </div>
 
       <!-- Component Inspector -->
-      <div class="lg:col-span-4 bg-[#17191c] border border-[#26282c] rounded-xl p-5 flex flex-col justify-between min-h-[340px]">
+      <div class="lg:col-span-4 bg-[#17191c] border border-[#26282c] rounded-xl p-4 sm:p-5 flex flex-col justify-between min-h-[320px]">
         <div>
           <div class="flex items-center justify-between mb-2">
             <span id="inspTag" class="font-mono-tech text-[11px] px-2 py-0.5 rounded bg-[#1f2226] text-[#ff5500] border border-[#26282c]">МОДУЛЬ #1</span>
@@ -513,11 +553,11 @@
         </div>
 
         <div class="mt-4 pt-3 border-t border-[#26282c] flex flex-wrap gap-1.5">
-          <button onclick="inspectPart('esp32')" class="px-2.5 py-1 rounded bg-[#1f2226] hover:bg-[#2a2e35] text-xs text-zinc-300">ESP32-S3</button>
-          <button onclick="inspectPart('oled')" class="px-2.5 py-1 rounded bg-[#1f2226] hover:bg-[#2a2e35] text-xs text-zinc-300">OLED</button>
-          <button onclick="inspectPart('ir_tx')" class="px-2.5 py-1 rounded bg-[#1f2226] hover:bg-[#2a2e35] text-xs text-zinc-300">ИК-диод</button>
-          <button onclick="inspectPart('ir_rx')" class="px-2.5 py-1 rounded bg-[#1f2226] hover:bg-[#2a2e35] text-xs text-zinc-300">VS1838B</button>
-          <button onclick="inspectPart('buttons')" class="px-2.5 py-1 rounded bg-[#1f2226] hover:bg-[#2a2e35] text-xs text-zinc-300">Кнопки</button>
+          <button type="button" onclick="inspectPart('esp32')" class="tactile-btn px-2.5 py-1 rounded bg-[#1f2226] hover:bg-[#2a2e35] text-xs text-zinc-300">ESP32-S3</button>
+          <button type="button" onclick="inspectPart('oled')" class="tactile-btn px-2.5 py-1 rounded bg-[#1f2226] hover:bg-[#2a2e35] text-xs text-zinc-300">OLED</button>
+          <button type="button" onclick="inspectPart('ir_tx')" class="tactile-btn px-2.5 py-1 rounded bg-[#1f2226] hover:bg-[#2a2e35] text-xs text-zinc-300">ИК-диод</button>
+          <button type="button" onclick="inspectPart('ir_rx')" class="tactile-btn px-2.5 py-1 rounded bg-[#1f2226] hover:bg-[#2a2e35] text-xs text-zinc-300">VS1838B</button>
+          <button type="button" onclick="inspectPart('buttons')" class="tactile-btn px-2.5 py-1 rounded bg-[#1f2226] hover:bg-[#2a2e35] text-xs text-zinc-300">Кнопки</button>
         </div>
       </div>
 
@@ -527,51 +567,59 @@
   <!-- ===================================================================== -->
   <!-- TAB 3: LIVE C++ FIRMWARE EDITOR & FLASHER (.INO)                      -->
   <!-- ===================================================================== -->
-  <main id="tabCodeView" class="hidden flex-1 max-w-[1400px] w-full mx-auto p-4 space-y-4">
+  <main id="tabCodeView" class="hidden flex-1 max-w-[1400px] w-full mx-auto p-3 sm:p-4 space-y-4">
     
-    <div class="bg-[#17191c] border border-[#26282c] rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
+    <div class="bg-[#17191c] border border-[#26282c] rounded-xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
       <div>
         <span class="font-mono-tech text-xs text-[#ff5500] uppercase">Живая прошивка // C++ Firmware Flasher</span>
-        <h2 class="text-lg sm:text-xl font-bold text-white mt-0.5">Редактор кода ESP32-S3 (Меняй код и прошивай пульт)</h2>
+        <h2 class="text-base sm:text-xl font-bold text-white mt-0.5">Редактор кода ESP32-S3 (Меняй код и прошивай пульт)</h2>
         <p class="text-xs sm:text-sm text-zinc-400 mt-1">
           Измени <code>#define DEVICE_NAME</code> или массив <code>IrButton buttons[]</code> ниже, затем нажми <b>«Прошить в ESP32-S3 (Flash)»</b>.
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <button onclick="loadFirmwarePreset('stock')" class="px-3 py-2 rounded-lg bg-[#1f2226] hover:bg-[#282c32] border border-[#363a42] text-xs font-medium text-zinc-200 transition-colors">
-          Пресет: Сток (PULSE-S3)
+        <button type="button" onclick="loadFirmwarePreset('stock')" class="tactile-btn px-3 py-2 rounded-lg bg-[#1f2226] hover:bg-[#282c32] border border-[#363a42] text-xs font-medium text-zinc-200">
+          Сток (PULSE-S3)
         </button>
-        <button onclick="loadFirmwarePreset('kdeck')" class="px-3 py-2 rounded-lg bg-[#1f2226] hover:bg-[#282c32] border border-[#363a42] text-xs font-medium text-amber-400 transition-colors">
-          Пресет: Кастом (K-DECK V2)
+        <button type="button" onclick="loadFirmwarePreset('kdeck')" class="tactile-btn px-3 py-2 rounded-lg bg-[#1f2226] hover:bg-[#282c32] border border-[#363a42] text-xs font-medium text-amber-400">
+          Кастом (K-DECK V2)
         </button>
-        <button onclick="downloadInoFile()" class="px-3 py-2 rounded-lg bg-[#1f2226] hover:bg-[#282c32] border border-[#363a42] text-xs font-medium text-zinc-200 transition-colors">
+        <button type="button" onclick="downloadInoFile()" class="tactile-btn px-3 py-2 rounded-lg bg-[#1f2226] hover:bg-[#282c32] border border-[#363a42] text-xs font-medium text-zinc-200">
           Скачать .ino
         </button>
-        <button onclick="flashFirmwareFromEditor()" class="px-4 py-2 rounded-lg bg-[#ff5500] hover:bg-[#e04b00] text-xs font-bold text-white transition-colors">
-          Прошить в ESP32-S3 (Flash)
+        <button type="button" onclick="flashFirmwareFromEditor()" class="tactile-btn px-4 py-2 rounded-lg bg-[#ff5500] hover:bg-[#e04b00] text-xs font-bold text-white">
+          Прошить (Flash)
         </button>
       </div>
     </div>
 
-    <div class="bg-[#141619] border border-[#26282c] rounded-xl p-4">
+    <div class="bg-[#141619] border border-[#26282c] rounded-xl p-3 sm:p-4">
       <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-3 border-b border-[#25282e] font-mono-tech text-xs text-zinc-400">
         <span>firmware_main.ino (Редактируемый исходный код)</span>
         <span>Формат кнопки: {"Название", протокол, адрес, команда}</span>
       </div>
-      <textarea id="cppCodeEditor" spellcheck="false" class="w-full h-[460px] bg-[#0e1012] border border-[#26282c] rounded-lg p-3.5 font-mono-tech text-xs text-zinc-200 leading-relaxed focus:outline-none focus:border-[#ff5500] resize-y"></textarea>
+      <textarea id="cppCodeEditor" spellcheck="false" class="w-full h-[380px] sm:h-[460px] bg-[#0e1012] border border-[#26282c] rounded-lg p-3.5 font-mono-tech text-xs text-zinc-200 leading-relaxed focus:outline-none focus:border-[#ff5500] resize-y"></textarea>
     </div>
 
   </main>
 
   <!-- ===================================================================== -->
-  <!-- JAVASCRIPT ENGINE: AUDIO, FIRMWARE FSM, TOUR & LIVE C++ FLASHER       -->
+  <!-- JAVASCRIPT ENGINE: AUDIO, HAPTICS, MOBILE DRAWER, FSM & C++ FLASHER   -->
   <!-- ===================================================================== -->
   <script>
     // =========================================================================
-    // 1. TACTILE WEB AUDIO SYNTHESIZER (NO EXTERNAL AUDIO URLS)
+    // 1. TACTILE WEB AUDIO SYNTHESIZER & MOBILE HAPTIC FEEDBACK
     // =========================================================================
     let audioEnabled = true;
     let audioCtx = null;
+
+    function triggerHaptic(ms = 12) {
+      try {
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          navigator.vibrate(ms);
+        }
+      } catch (e) {}
+    }
 
     function initAudioContext() {
       if (!audioCtx) {
@@ -602,6 +650,7 @@
     }
 
     function playCaptureBeep() {
+      triggerHaptic(25);
       if (!audioEnabled) return;
       playClickSound(880, 0.06, 'sine');
       setTimeout(() => playClickSound(1320, 0.09, 'sine'), 70);
@@ -622,8 +671,31 @@
     }
 
     // =========================================================================
-    // 2. FIRMWARE STATE & PRESETS
+    // 2. MOBILE BENCH DRAWER TOGGLE (< 768px)
     // =========================================================================
+    let mobileBenchExpanded = false;
+
+    function toggleMobileBenchDrawer(forceState = null) {
+      mobileBenchExpanded = forceState !== null ? forceState : !mobileBenchExpanded;
+      const rightPanels = document.getElementById('benchRightPanels');
+      const arrow = document.getElementById('mobileToolsArrow');
+      if (mobileBenchExpanded) {
+        rightPanels.classList.remove('hidden');
+        rightPanels.classList.add('flex');
+        arrow.textContent = 'СВЕРНУТЬ ▲';
+      } else {
+        rightPanels.classList.add('hidden');
+        rightPanels.classList.remove('flex');
+        arrow.textContent = 'РАЗВЕРНУТЬ ▼';
+      }
+      playClickSound(640, 0.025);
+    }
+
+    // =========================================================================
+    // 3. FIRMWARE STATE, LOCALSTORAGE PERSISTENCE & PRESETS
+    // =========================================================================
+    const STORAGE_KEY = 'pulse_s3_saved_buttons_v2';
+
     const PRESETS = {
       stock: {
         deviceName: 'PULSE-S3',
@@ -647,6 +719,23 @@
       }
     };
 
+    function loadInitialRemotes() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(PRESETS.stock.buttons));
+    }
+
+    function persistRemotesToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(fw.remotes));
+      } catch (e) {}
+    }
+
     const room = {
       tvOn: false,
       tvChannel: 1,
@@ -658,11 +747,11 @@
 
     const fw = {
       deviceName: PRESETS.stock.deviceName,
-      screen: 'IDLE', // 'IDLE' | 'MENU' | 'REMOTES' | 'CAPTURE' | 'RF433' | 'SNAKE' | 'FLASHING'
+      screen: 'IDLE', // 'IDLE' | 'MENU' | 'REMOTES' | 'CAPTURE' | 'RF433' | 'SNAKE' | 'ABOUT' | 'FLASHING'
       menuIdx: 0,
       remoteIdx: 0,
       rfIdx: 0,
-      remotes: JSON.parse(JSON.stringify(PRESETS.stock.buttons)),
+      remotes: loadInitialRemotes(),
       capturedPacket: null,
       tick: 0,
       flashProgress: 0,
@@ -675,14 +764,15 @@
     };
 
     const MENU_LIST = [
-      { label: '1. ИК-Пульты', target: 'REMOTES' },
-      { label: '2. Захват сигнала', target: 'CAPTURE' },
-      { label: '3. 433 МГц', target: 'RF433' },
-      { label: '4. Змейка', target: 'SNAKE' }
+      { label: '1. ИК-Пульты (IR)', target: 'REMOTES' },
+      { label: '2. Захват RX (Learn)', target: 'CAPTURE' },
+      { label: '3. 433 МГц (Sub-GHz)', target: 'RF433' },
+      { label: '4. Мини-игра (Snake)', target: 'SNAKE' },
+      { label: '5. О системе', target: 'ABOUT' }
     ];
 
     // =========================================================================
-    // 3. 1-BIT PIXEL OLED RENDERER (128x64)
+    // 4. 1-BIT PIXEL OLED RENDERER (128x64)
     // =========================================================================
     const oledCanvas = document.getElementById('oledCanvas');
     const ctx = oledCanvas.getContext('2d');
@@ -699,11 +789,11 @@
       const wBtn = document.getElementById('oledThemeWhite');
       const aBtn = document.getElementById('oledThemeAmber');
       if (mode === 'white') {
-        wBtn.className = 'px-2 py-1 rounded text-[10px] font-mono-tech bg-[#25282e] text-white';
-        aBtn.className = 'px-2 py-1 rounded text-[10px] font-mono-tech text-zinc-400 hover:text-zinc-200';
+        wBtn.className = 'tactile-btn px-1.5 sm:px-2 py-1 rounded text-[10px] font-mono-tech bg-[#25282e] text-white';
+        aBtn.className = 'tactile-btn px-1.5 sm:px-2 py-1 rounded text-[10px] font-mono-tech text-zinc-400 hover:text-zinc-200';
       } else {
-        aBtn.className = 'px-2 py-1 rounded text-[10px] font-mono-tech bg-[#2b1d08] text-[#f59e0b]';
-        wBtn.className = 'px-2 py-1 rounded text-[10px] font-mono-tech text-zinc-400 hover:text-zinc-200';
+        aBtn.className = 'tactile-btn px-1.5 sm:px-2 py-1 rounded text-[10px] font-mono-tech bg-[#2b1d08] text-[#f59e0b]';
+        wBtn.className = 'tactile-btn px-1.5 sm:px-2 py-1 rounded text-[10px] font-mono-tech text-zinc-400 hover:text-zinc-200';
       }
       playClickSound(680, 0.02);
     }
@@ -747,7 +837,6 @@
         ctx.strokeStyle = c.fg;
         ctx.lineWidth = 1;
         ctx.strokeRect(8, 16, 30, 30);
-        // Eyes
         const blink = (fw.tick % 90) < 4;
         ctx.fillStyle = c.fg;
         if (blink) {
@@ -757,18 +846,15 @@
           ctx.fillRect(15, 24, 3, 4);
           ctx.fillRect(28, 24, 3, 4);
         }
-        // Antenna wave
         ctx.fillRect(22, 12, 2, 4);
         ctx.fillRect(14, 35, 18, 2);
 
-        // Status info
         ctx.font = 'bold 8px monospace';
         ctx.fillText('FW READY', 45, 17);
         ctx.font = '7px monospace';
         ctx.fillText(`Кнопок: ${fw.remotes.length}`, 45, 28);
         ctx.fillText('IR:38k RF:433', 45, 38);
 
-        // Footer bar
         ctx.fillStyle = c.dim;
         ctx.fillRect(0, 52, 128, 12);
         ctx.fillStyle = c.fg;
@@ -777,8 +863,12 @@
 
       } else if (fw.screen === 'MENU') {
         drawStatusBar(fw.deviceName.slice(0, 11), `${fw.menuIdx + 1}/${MENU_LIST.length}`);
-        MENU_LIST.forEach((item, idx) => {
-          const y = 13 + idx * 12;
+        const start = Math.max(0, Math.min(fw.menuIdx - 2, Math.max(0, MENU_LIST.length - 4)));
+        for (let i = 0; i < 4; i++) {
+          const idx = start + i;
+          if (idx >= MENU_LIST.length) break;
+          const item = MENU_LIST[idx];
+          const y = 13 + i * 12;
           const active = idx === fw.menuIdx;
           if (active) {
             ctx.fillStyle = c.fg;
@@ -789,7 +879,7 @@
           }
           ctx.font = active ? 'bold 8px monospace' : '8px monospace';
           ctx.fillText(item.label, 5, y + 2);
-        });
+        }
 
       } else if (fw.screen === 'REMOTES') {
         drawStatusBar('1. ИК-ПУЛЬТЫ', `${fw.remoteIdx + 1}/${fw.remotes.length}`);
@@ -833,8 +923,8 @@
           ctx.fillRect(8, 31, barW, 6);
 
           ctx.font = '7px monospace';
-          ctx.fillText('Нажми кнопку на родном', 8, 44);
-          ctx.fillText('пульте справа ->', 8, 53);
+          ctx.fillText('Открой Полигон снизу и', 8, 44);
+          ctx.fillText('нажми кнопку на пульте', 8, 53);
         } else {
           const p = fw.capturedPacket;
           ctx.fillStyle = c.fg;
@@ -885,6 +975,16 @@
             ctx.fillRect(seg.x * 4, 12 + seg.y * 4, 3, 3);
           });
         }
+      } else if (fw.screen === 'ABOUT') {
+        drawStatusBar('5. О СИСТЕМЕ', 'REV 2.5');
+        ctx.fillStyle = c.fg;
+        ctx.font = 'bold 8px monospace';
+        ctx.fillText(`DEV: ${fw.deviceName.slice(0, 14)}`, 6, 15);
+        ctx.font = '7px monospace';
+        ctx.fillText('MCU: ESP32-S3 240MHz', 6, 26);
+        ctx.fillText('IR TX:IO4 RX:IO5', 6, 36);
+        ctx.fillText('OLED: IO8/IO9 (0x3C)', 6, 46);
+        ctx.fillText('[BACK] Назад в меню', 6, 55);
       }
     }
 
@@ -898,12 +998,14 @@
 
       if (fw.snake.some(s => s.x === head.x && s.y === head.y)) {
         fw.gameOver = true;
+        triggerHaptic(40);
         playClickSound(200, 0.15, 'sawtooth');
         return;
       }
       fw.snake.unshift(head);
       if (head.x === fw.food.x && head.y === fw.food.y) {
         fw.score += 10;
+        triggerHaptic(18);
         playClickSound(950, 0.04);
         fw.food = { x: Math.floor(Math.random() * 32), y: Math.floor(Math.random() * 13) };
       } else {
@@ -917,10 +1019,24 @@
     }
 
     // =========================================================================
-    // 4. DEVICE CONTROLS & STATE MACHINE
+    // 5. ZERO-LATENCY POINTER & KEYBOARD DEVICE CONTROLS
     // =========================================================================
+    function bindHardwareButtons() {
+      const hwButtons = document.querySelectorAll('[data-hw-key]');
+      hwButtons.forEach((btn) => {
+        const key = btn.getAttribute('data-hw-key');
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          btn.classList.add('is-pressed');
+          setTimeout(() => btn.classList.remove('is-pressed'), 95);
+          pressDeviceBtn(key);
+        }, { passive: false });
+      });
+    }
+
     function pressDeviceBtn(key) {
       if (fw.screen === 'FLASHING') return;
+      triggerHaptic(key === 'OK' ? 16 : 10);
       playClickSound(key === 'OK' ? 760 : 540, 0.025);
 
       if (fw.screen === 'IDLE') {
@@ -939,6 +1055,9 @@
           if (fw.screen === 'CAPTURE') {
             fw.capturedPacket = null;
             logUart('[RX] Прослушивание эфира на GPIO 5...', 'text-emerald-400');
+            if (window.innerWidth < 768 && !mobileBenchExpanded) {
+              toggleMobileBenchDrawer(true);
+            }
             if (tourActive && tourStep === 1) nextTourStep();
           } else if (fw.screen === 'SNAKE') {
             fw.snake = [{ x: 8, y: 4 }, { x: 7, y: 4 }, { x: 6, y: 4 }];
@@ -988,6 +1107,13 @@
         return;
       }
 
+      if (fw.screen === 'ABOUT') {
+        if (key === 'BACK' || key === 'LEFT' || key === 'OK') {
+          fw.screen = 'MENU';
+        }
+        return;
+      }
+
       if (fw.screen === 'SNAKE') {
         if (key === 'BACK') { fw.screen = 'MENU'; return; }
         if (fw.gameOver && key === 'OK') {
@@ -1005,6 +1131,7 @@
     }
 
     function switchDeviceToCaptureMode() {
+      triggerHaptic(14);
       playClickSound(700, 0.03);
       fw.screen = 'CAPTURE';
       fw.capturedPacket = null;
@@ -1016,6 +1143,7 @@
     }
 
     function rebootFirmware() {
+      triggerHaptic(20);
       playClickSound(400, 0.05);
       fw.screen = 'IDLE';
       fw.menuIdx = 0;
@@ -1049,7 +1177,7 @@
     });
 
     // =========================================================================
-    // 5. SIGNAL TRANSMISSION, CLONING & VIRTUAL ROOM REACTIONS
+    // 6. SIGNAL TRANSMISSION, CLONING & VIRTUAL ROOM REACTIONS
     // =========================================================================
     function flashHardwareLed(id, activeClasses, baseClasses) {
       const el = document.getElementById(id);
@@ -1079,7 +1207,6 @@
         drawLogicWaveform(`TX NEC // ADDR ${sig.addr} CMD ${sig.cmd}`, '#ff5500');
       }
 
-      // React in Virtual Room based on command byte
       const cmdNorm = sig.cmd.toLowerCase();
       if (cmdNorm === '0x02') {
         room.tvOn = !room.tvOn;
@@ -1100,6 +1227,7 @@
     }
 
     function sendFromFactoryRemote(label, proto, addr, cmd) {
+      triggerHaptic(12);
       playClickSound(580, 0.025);
       flashHardwareLed(
         'ledIrRx',
@@ -1109,8 +1237,8 @@
       drawLogicWaveform(`RX CAPTURE // ADDR ${addr} CMD ${cmd}`, '#10b981');
 
       if (fw.screen !== 'CAPTURE') {
-        logUart(`[RX] Сигнал ${cmd} получен, но на пульте не открыт пункт «2. Захват сигнала».`, 'text-zinc-500');
-        showToast('Открой «2. Захват сигнала» на экране пульта');
+        logUart(`[RX] Сигнал ${cmd} получен, но на пульте не открыт пункт «2. Захват RX».`, 'text-zinc-500');
+        showToast('Открой «2. Захват RX» на экране пульта');
         return;
       }
 
@@ -1122,6 +1250,10 @@
       document.getElementById('rxCapturedTag').textContent = `${proto === 1 ? '433MHz' : 'NEC'} ${cmd}`;
       document.getElementById('rxNameInput').value = label;
       drawer.classList.remove('hidden');
+
+      if (window.innerWidth < 768) {
+        drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
 
       if (tourActive && tourStep === 2) nextTourStep();
     }
@@ -1135,8 +1267,10 @@
         addr: fw.capturedPacket.addr,
         cmd: fw.capturedPacket.cmd
       });
+      persistRemotesToStorage();
       syncEditorFromState();
 
+      triggerHaptic(18);
       playClickSound(840, 0.04);
       logUart(`[NVS] Кнопка "${customName}" (${fw.capturedPacket.cmd}) сохранена и добавлена в .ino код!`, 'text-emerald-400');
       showToast(`Сохранено: "${customName}"`);
@@ -1148,7 +1282,45 @@
     }
 
     function renderVirtualRoom() {
-      // Smart TV Samsung
+      // Update Mobile Compact Telemetry Strip
+      const mobTvDot = document.getElementById('mobTvDot');
+      const mobTvVal = document.getElementById('mobTvVal');
+      const mobAcDot = document.getElementById('mobAcDot');
+      const mobAcVal = document.getElementById('mobAcVal');
+      const mobRfDot = document.getElementById('mobRfDot');
+      const mobRfVal = document.getElementById('mobRfVal');
+
+      if (room.tvOn) {
+        mobTvDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        mobTvVal.textContent = `CH${room.tvChannel}/V${room.tvVolume}`;
+        mobTvVal.className = 'text-emerald-400 ml-0.5';
+      } else {
+        mobTvDot.className = 'w-2 h-2 rounded-full bg-zinc-600';
+        mobTvVal.textContent = 'OFF';
+        mobTvVal.className = 'text-zinc-500 ml-0.5';
+      }
+
+      if (room.acOn) {
+        mobAcDot.className = 'w-2 h-2 rounded-full bg-[#ff5500]';
+        mobAcVal.textContent = `${room.acTemp}°C`;
+        mobAcVal.className = 'text-[#ff5500] ml-0.5';
+      } else {
+        mobAcDot.className = 'w-2 h-2 rounded-full bg-zinc-600';
+        mobAcVal.textContent = 'OFF';
+        mobAcVal.className = 'text-zinc-500 ml-0.5';
+      }
+
+      if (room.rfLampOn) {
+        mobRfDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        mobRfVal.textContent = 'ON';
+        mobRfVal.className = 'text-amber-400 ml-0.5';
+      } else {
+        mobRfDot.className = 'w-2 h-2 rounded-full bg-zinc-600';
+        mobRfVal.textContent = 'OFF';
+        mobRfVal.className = 'text-zinc-500 ml-0.5';
+      }
+
+      // Smart TV Samsung Desktop/Expanded Card
       const tvBadge = document.getElementById('tvStateBadge');
       const tvBox = document.getElementById('tvDisplayBox');
       document.getElementById('tvChVal').textContent = String(room.tvChannel).padStart(2, '0');
@@ -1169,7 +1341,7 @@
         tvBox.innerHTML = `<span class="font-mono-tech text-[11px] text-zinc-600">STANDBY</span>`;
       }
 
-      // Air Conditioner
+      // Air Conditioner Card
       const acBadge = document.getElementById('acStateBadge');
       const acMode = document.getElementById('acModeLabel');
       const acTemp = document.getElementById('acTempLabel');
@@ -1193,7 +1365,7 @@
         acVent.className = 'h-1.5 w-full rounded-sm bg-[#1f2226]';
       }
 
-      // 433MHz Smart Lamp
+      // 433MHz Smart Lamp Card
       const rfBadge = document.getElementById('rfStateBadge');
       const rfInd = document.getElementById('rfRelayIndicator');
       const rfCore = document.getElementById('rfRelayCore');
@@ -1217,7 +1389,7 @@
     }
 
     // =========================================================================
-    // 6. LOGIC ANALYZER & SERIAL MONITOR
+    // 7. LOGIC ANALYZER & SERIAL MONITOR
     // =========================================================================
     function drawLogicWaveform(label, color) {
       const canvas = document.getElementById('logicCanvas');
@@ -1278,14 +1450,14 @@
     function showToast(text) {
       const area = document.getElementById('toastArea');
       const item = document.createElement('div');
-      item.className = 'bg-[#1b1d21] border border-[#363a42] text-zinc-100 text-xs px-3.5 py-2 rounded-lg shadow-lg';
+      item.className = 'bg-[#1b1d21] border border-[#363a42] text-zinc-100 text-xs px-3 py-2 rounded-lg shadow-lg';
       item.textContent = text;
       area.appendChild(item);
-      setTimeout(() => item.remove(), 2400);
+      setTimeout(() => item.remove(), 2200);
     }
 
     // =========================================================================
-    // 7. INTERACTIVE ONBOARDING WALKTHROUGH (4 STEPS)
+    // 8. INTERACTIVE ONBOARDING WALKTHROUGH (4 STEPS, MOBILE & DESKTOP AWARE)
     // =========================================================================
     let tourActive = false;
     let tourStep = 0;
@@ -1293,23 +1465,27 @@
     const TOUR_STEPS = [
       {
         title: 'Открой главное меню пульта',
-        desc: 'Нажми оранжевую кнопку OK на крестовине устройства слева (или клавишу Enter), чтобы перейти в список режимов.',
-        highlightId: 'deviceChassis'
+        desc: 'Нажми оранжевую кнопку OK на крестовине устройства (или клавишу Enter), чтобы перейти в список режимов.',
+        highlightId: 'deviceChassis',
+        expandMobileBench: false
       },
       {
         title: 'Включи режим захвата сигнала',
-        desc: 'Стрелкой вниз выбери пункт «2. Захват сигнала» и нажми OK. Устройство начнет слушать ИК-приемник на GPIO 5.',
-        highlightId: 'deviceChassis'
+        desc: 'Стрелкой вниз выбери пункт «2. Захват RX (Learn)» и нажми OK. Устройство начнет слушать ИК-приемник на GPIO 5.',
+        highlightId: 'deviceChassis',
+        expandMobileBench: false
       },
       {
         title: 'Поймай сигнал с родного пульта',
-        desc: 'Теперь нажми любую кнопку в блоке «Родной пульт техники» справа (например, «ТВ Power»). ESP32 перехватит её код.',
-        highlightId: 'sourceRemoteCard'
+        desc: 'Теперь нажми любую кнопку в блоке «Родной пульт техники» (например, «ТВ Power»). ESP32 перехватит её код.',
+        highlightId: 'sourceRemoteCard',
+        expandMobileBench: true
       },
       {
         title: 'Сохрани кнопку и проверь прошивку',
-        desc: 'Нажми «Сохранить» под пультом, протестируй кнопку на Smart TV, а затем открой вкладку «3. Прошивка (.ino)» — там можно менять код и прошивать пульт!',
-        highlightId: 'virtualRoomCard'
+        desc: 'Нажми «Сохранить» под пультом, протестируй кнопку на Smart TV, а затем открой вкладку «3. Код (.ino)» — там можно менять код и прошивать пульт!',
+        highlightId: 'virtualRoomCard',
+        expandMobileBench: true
       }
     ];
 
@@ -1324,8 +1500,17 @@
       document.getElementById('tourStepTitle').textContent = stepData.title;
       document.getElementById('tourStepDesc').textContent = stepData.desc;
 
+      if (window.innerWidth < 768 && stepData.expandMobileBench && !mobileBenchExpanded) {
+        toggleMobileBenchDrawer(true);
+      }
+
       const targetEl = document.getElementById(stepData.highlightId);
-      if (targetEl) targetEl.classList.add('tour-highlight');
+      if (targetEl) {
+        targetEl.classList.add('tour-highlight');
+        if (window.innerWidth < 768 && stepData.expandMobileBench) {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
 
       document.getElementById('tourPrevBtn').disabled = tourStep === 0;
       document.getElementById('tourNextBtn').textContent = tourStep === TOUR_STEPS.length - 1 ? 'Завершить ✓' : 'Далее →';
@@ -1372,7 +1557,7 @@
     }
 
     // =========================================================================
-    // 8. TAB NAVIGATION & WIRING INSPECTOR
+    // 9. TAB NAVIGATION & WIRING INSPECTOR
     // =========================================================================
     function switchTab(tab) {
       const views = {
@@ -1389,10 +1574,10 @@
       Object.keys(views).forEach(k => {
         if (k === tab) {
           views[k].classList.remove('hidden');
-          btns[k].className = 'px-3 py-1.5 rounded text-xs font-medium bg-[#25282e] text-white border border-[#363a42] flex items-center gap-1.5';
+          btns[k].className = 'tactile-btn px-2.5 sm:px-3 py-1.5 rounded text-[11px] sm:text-xs font-medium bg-[#25282e] text-white border border-[#363a42] flex items-center gap-1';
         } else {
           views[k].classList.add('hidden');
-          btns[k].className = 'px-3 py-1.5 rounded text-xs font-medium text-zinc-400 hover:text-zinc-200 border border-transparent flex items-center gap-1.5';
+          btns[k].className = 'tactile-btn px-2.5 sm:px-3 py-1.5 rounded text-[11px] sm:text-xs font-medium text-zinc-400 hover:text-zinc-200 border border-transparent flex items-center gap-1';
         }
       });
 
@@ -1440,6 +1625,7 @@
     function inspectPart(key) {
       const p = PARTS_DB[key];
       if (!p) return;
+      triggerHaptic(10);
       playClickSound(640, 0.02);
       document.getElementById('inspTag').textContent = p.tag;
       document.getElementById('inspPrice').textContent = p.price;
@@ -1449,7 +1635,7 @@
     }
 
     // =========================================================================
-    // 9. LIVE C++ CODE GENERATOR & REAL-TIME FIRMWARE PARSER / FLASHER
+    // 10. LIVE C++ CODE GENERATOR & REAL-TIME FIRMWARE PARSER / FLASHER
     // =========================================================================
     function buildCppSource(deviceName, buttonsList) {
       const rows = buttonsList.map(b => {
@@ -1500,20 +1686,18 @@ void loop() {
       if (!p) return;
       playClickSound(680, 0.03);
       document.getElementById('cppCodeEditor').value = buildCppSource(p.deviceName, p.buttons);
-      showToast(`Загружен пресет "${p.deviceName}". Нажми «Прошить в ESP32-S3 (Flash)»!`);
+      showToast(`Загружен пресет "${p.deviceName}". Нажми «Прошить (Flash)»!`);
     }
 
     function flashFirmwareFromEditor() {
       const codeText = document.getElementById('cppCodeEditor').value;
 
-      // 1. Parse #define DEVICE_NAME "..."
       let parsedName = 'PULSE-S3';
       const nameMatch = codeText.match(/#define\s+DEVICE_NAME\s+"([^"]+)"/);
       if (nameMatch && nameMatch[1].trim()) {
         parsedName = nameMatch[1].trim();
       }
 
-      // 2. Parse IrButton buttons[] = { { "Name", 0x00, 0x07, 0x02 }, ... };
       const parsedButtons = [];
       const arrayBlockMatch = codeText.match(/IrButton\s+buttons\s*\[\s*\]\s*=\s*\{([\s\S]*?)\};/);
       if (arrayBlockMatch && arrayBlockMatch[1]) {
@@ -1535,7 +1719,6 @@ void loop() {
         return;
       }
 
-      // Switch to Simulator tab and run realistic ESP32 flashing sequence
       switchTab('sim');
       fw.screen = 'FLASHING';
       fw.flashProgress = 0;
@@ -1573,6 +1756,7 @@ void loop() {
             fw.menuIdx = 0;
             fw.screen = 'IDLE';
 
+            persistRemotesToStorage();
             document.getElementById('headerDeviceTitle').textContent = parsedName;
             document.getElementById('fwActiveTag').textContent = `FW: ${parsedName}`;
             document.getElementById('savedCountBadge').textContent = parsedButtons.length;
@@ -1602,6 +1786,7 @@ void loop() {
 
     // Initialize App on Load
     window.onload = function () {
+      bindHardwareButtons();
       syncEditorFromState();
       renderVirtualRoom();
       drawLogicWaveform('IDLE // READY', '#52525b');
